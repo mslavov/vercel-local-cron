@@ -1,5 +1,6 @@
 import { spawn } from 'child_process';
 import { config } from 'dotenv';
+import { parseRunArgs } from './args.js';
 import { parseVercelConfig } from '../config/parser.js';
 import { detectPort, getPortFromEnv } from '../port/detector.js';
 import { CronScheduler, setupShutdownHandlers } from '../scheduler/index.js';
@@ -18,18 +19,24 @@ Usage:
 Commands:
   install     Install and configure vercel-local-cron in your project
   run         Run the cron scheduler with Next.js dev server
+              (arguments after "run" are passed through to "next dev")
   help        Show this help message
 
 Examples:
   npx vercel-local-cron install
   vercel-local-cron run
+  vercel-local-cron run --turbopack
+  vercel-local-cron run -p 3001
 `);
 }
 
 /**
  * Run the dev server with cron scheduling
+ *
+ * @param nextDevArgs - extra arguments passed through to `next dev`
+ *   (e.g. `--turbopack`, `-p 3001`)
  */
-export async function runDev(): Promise<void> {
+export async function runDev(nextDevArgs: string[] = []): Promise<void> {
   console.log('🚀 Starting Vercel Local Cron...\n');
 
   try {
@@ -50,7 +57,7 @@ export async function runDev(): Promise<void> {
 
     // Start Next.js dev server
     console.log('📦 Starting Next.js dev server...\n');
-    const nextProcess = spawn('npx', ['next', 'dev'], {
+    const nextProcess = spawn('npx', ['next', 'dev', ...nextDevArgs], {
       stdio: ['inherit', 'pipe', 'pipe'],
       shell: true,
     });
@@ -131,7 +138,7 @@ export async function runCli(): Promise<void> {
       await installCommand();
       break;
     case 'run':
-      await runDev();
+      await runDev(parseRunArgs(process.argv));
       break;
     case 'help':
     case '--help':
