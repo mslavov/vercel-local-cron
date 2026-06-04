@@ -1,6 +1,6 @@
 {
   "name": "vercel-local-cron",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Run Vercel cron jobs locally during Next.js development",
   "type": "module",
   "main": "./dist/index.js",
